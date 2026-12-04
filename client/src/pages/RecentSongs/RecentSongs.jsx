@@ -14,6 +14,7 @@ function RecentSongs() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFetched, setHistoryFetched] = useState(false);
   const { user } = useContext(UserContext);
+  console.log("recent songs: ", recentSongs);
   useEffect(() => {
     if (historyFetched || !user) return;
 

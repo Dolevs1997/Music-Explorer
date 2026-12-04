@@ -210,13 +210,12 @@
   padding: 8px 10px;
   cursor: pointer;
 }
-:global(.settingsInput),
-:global(.dropdown-item) {
+:global(.settingsInput .dropdown-item) {
   color: white;
 }
 
-:global(.dropdown-item:hover) {
-  border-color: rgba(192, 132, 252, 0.24);
+:global(.settingsInput .dropdown-item:hover),
+:global(.settingsInput .dropdown-item:focus) {
   background: var(--purple-primary);
   color: white;
 }
@@ -312,7 +311,7 @@
   background: rgba(4, 3, 12, 0.76);
   backdrop-filter: blur(6px);
 }
-:global(.modal-content),
+:global(.history-modal-content),
 :global(.modal-danger-content) {
   position: relative;
   box-sizing: border-box;

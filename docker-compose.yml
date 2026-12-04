@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build:
+      context: ./client
+      args:
+        # Overrides or supplements client/.env during Vite build
+        VITE_SERVER_URL: ${VITE_SERVER_URL}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3001"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./server
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    env_file:
+      - ./server/.env # Loads all secrets & keys from server/.env
+      - .env.dev # Loads root overrides (PORT=3001, NODE_ENV=production)
+    environment:
+      # Overrides REDIS_URL from server/.env so it points to the Docker Redis container
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"

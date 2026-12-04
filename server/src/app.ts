@@ -17,7 +17,10 @@ import { json, urlencoded } from "body-parser";
 import dotenv from "dotenv";
 import path from "path";
 dotenv.config();
-const allowedOrigins = ["http://localhost:5173", "https://music-explorer.com"];
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://music-explorer.com, http://localhost:3000",
+];
 const initApp = async () => {
   console.log("Initializing app");
   try {

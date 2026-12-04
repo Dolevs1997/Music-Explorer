@@ -17,12 +17,11 @@ export default defineConfig({
   // Retrieved 2026-07-25, License - CC BY-SA 4.0
   server: {
     proxy: {
-      // Whenever React asks for /api/..., forward it to your local Node server
       "/api": {
-        target: "http://localhost:3001", // Change 3000 to your backend port if it's different
+        target: "http://localhost:3001",
         changeOrigin: true,
       },
-      // Whenever React asks for /auth/..., forward it to your local Node server
+
       "/auth": {
         target: "http://localhost:3001",
         changeOrigin: true,

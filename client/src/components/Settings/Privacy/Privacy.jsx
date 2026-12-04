@@ -51,13 +51,13 @@ function Privacy() {
         </div>
         {deleteSongsModal && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="history-modal-content">
               <h3 className="modal-title">Delete All History Songs</h3>
 
               <Card.Description className="modal-text">
                 This will permanently delete your history songs
               </Card.Description>
-              <div className="modalActions">
+              <div className="modal-actions">
                 <Button
                   type="accept"
                   onClick={handleDeleteSongsHistory}
