@@ -19,14 +19,16 @@ import path from "path";
 dotenv.config();
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://music-explorer.com, http://localhost:3000",
+  "http://localhost:3000",
+  "https://music-explorer.com",
+  "https://www.music-explorer.com",
 ];
 const initApp = async () => {
   console.log("Initializing app");
   try {
     // Connect to MongoDB
     // console.log("Connecting to MongoDB...");
-    mongoose.connect(process.env.DATABASE_URL as string);
+    await mongoose.connect(process.env.DATABASE_URL as string);
     const db = mongoose.connection;
     db.on("error", (error) => console.error(error));
     db.once("connected", () => console.log("Connected to MongoDB"));

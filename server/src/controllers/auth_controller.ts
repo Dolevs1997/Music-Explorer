@@ -49,13 +49,13 @@ const googleLogin = async (req: Request, res: Response) => {
   res.cookie("accessToken", tokens.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     maxAge: 60 * 60 * 1000, // 1 hour
   });
   res.cookie("refreshToken", tokens.refreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     maxAge: 60 * 60 * 24 * 1000, // 24 hours
   });
   const safeUser = dbUser.toObject();
@@ -91,13 +91,13 @@ const register = async (req: Request, res: Response) => {
           res.cookie("accessToken", tokens.token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
             maxAge: 60 * 60 * 1000, // 1 hour
           });
           res.cookie("refreshToken", tokens.refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
             maxAge: 60 * 60 * 24 * 1000, // 24 hours
           });
 
@@ -250,13 +250,13 @@ const login = async (req: Request, res: Response) => {
         res.cookie("accessToken", tokens.token, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
           maxAge: 60 * 60 * 1000, // 1 hour
         });
         res.cookie("refreshToken", tokens.refreshToken, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
           maxAge: 60 * 60 * 24 * 1000, // 24 hours
         });
         const safeUser = user.toObject();
@@ -345,13 +345,13 @@ const refreshToken = async (req: Request, res: Response) => {
       res.cookie("accessToken", tokens.token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: 60 * 60 * 1000,
       });
       res.cookie("refreshToken", tokens.refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: 60 * 60 * 24 * 1000,
       });
       const safeUser = foundUser.toObject();

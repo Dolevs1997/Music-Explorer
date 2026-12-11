@@ -9,7 +9,7 @@ import EyeIconPassword from "../../components/EyeIconPassword/EyeIconPassword";
 import { GoogleLogin } from "@react-oauth/google";
 import { CurrentLocationContext } from "../../Contexts/CurrentLocationContext";
 import styles from "./Login.module.css";
-// const SERVER_URL = import.meta.env.VITE_SERVER_URL;
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
