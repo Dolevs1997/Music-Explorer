@@ -5,7 +5,6 @@ import { useNavigate } from "react-router";
 import PoiMarker from "./Marker";
 import countryList from "react-select-country-list";
 import { CurrentLocationContext } from "../../Contexts/CurrentLocationContext";
-import { SearchContext } from "../../Contexts/SearchContext";
 import { NavDropdown } from "react-bootstrap";
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -17,7 +16,6 @@ function MapContent() {
     lng: 0,
   });
   const { setCurrentLocation } = useContext(CurrentLocationContext);
-  const { setIsMapVisible } = useContext(SearchContext);
   const [showDialog, setShowDialog] = useState(false);
   const [dialogLocation, setDialogLocation] = useState({
     lat: 22.54992,
@@ -85,9 +83,7 @@ function MapContent() {
 
   function handleLocationSelect() {
     setCurrentLocation(locationName);
-    setIsMapVisible(false);
     navigate(`/global/categories/${countryShortName}`, {
-      state: { isMapVisible: false },
     });
     setShowDialog(false);
   }

@@ -1,16 +1,17 @@
 import styles from "./Logo.module.css";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
+import { useContext } from "react";
+import { SearchContext } from "../../Contexts/SearchContext";
 import { AudioLines } from "lucide-react";
 
 export default function Logo() {
-  const navigate = useNavigate();
-  const handleLogoClick = () => {
-    // Navigate to the home page when the logo is clicked
-    navigate("/home");
-    window.location.reload();
-  };
+  const { setSongSuggestions } = useContext(SearchContext);
   return (
-    <div className={styles.logo} onClick={handleLogoClick}>
+    <Link
+      to="/home"
+      className={styles.logo}
+      onClick={() => setSongSuggestions([])}
+    >
       <AudioLines
         size={28}
         strokeWidth={1.5}
@@ -21,6 +22,6 @@ export default function Logo() {
         }}
       />
       <h6>Music Explorer</h6>
-    </div>
+    </Link>
   );
 }

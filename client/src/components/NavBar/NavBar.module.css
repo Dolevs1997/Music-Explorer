@@ -18,6 +18,12 @@
   font-weight: 600;
   white-space: nowrap;
   align-self: center;
+  text-decoration: none;
+}
+.country:hover,
+.country:focus-visible {
+  border-color: var(--purple-neon);
+  color: var(--purple-neon);
 }
 .navItem {
   display: flex;

@@ -11,12 +11,11 @@ import {
   getDetectedLanguage,
   SPEECH_RECOGNITION_LANGUAGES,
 } from "../../utils/voice_search_song";
-import { useNavigate, useParams } from "react-router";
-import countryList from "react-select-country-list";
+import { useNavigate } from "react-router";
+import { CurrentLocationContext } from "../../Contexts/CurrentLocationContext";
 import { NavDropdown } from "react-bootstrap";
 function Voice() {
-  const { setIsMapVisible, setIsRecording, setSongSuggestions } =
-    useContext(SearchContext);
+  const { setIsRecording, setSongSuggestions } = useContext(SearchContext);
   const [status, setStatus] = useState("idle");
   const [selectedLanguage, setSelectedLanguage] = useState(
     getDetectedLanguage(),
@@ -25,8 +24,7 @@ function Voice() {
   const transcriptRef = useRef("");
   const recognitionFailedRef = useRef(false);
   const navigate = useNavigate();
-  const { country } = useParams();
-  console.log("selected language: ", selectedLanguage);
+  const { currentLocation } = useContext(CurrentLocationContext);
   async function handleRecognitionEnd() {
     recognitionRef.current = null;
 
@@ -49,7 +47,7 @@ function Voice() {
       const response = await getSongSuggestions({
         content: transcript,
         role: "user",
-        country: country && countryList().getLabel(country),
+        country: currentLocation,
       });
 
       const songs = deduplicateSongs(response || []);
@@ -57,7 +55,6 @@ function Voice() {
         toast.error("No available songs, please try again.");
       }
       setSongSuggestions(songs);
-      setIsMapVisible(false);
       navigate("/home");
     } catch (error) {
       console.error(
@@ -111,7 +108,6 @@ function Voice() {
       recognition.onend = handleRecognitionEnd;
       recognition.start();
       setIsRecording(false);
-      setIsMapVisible(false);
       setStatus("listening");
     } catch (error) {
       console.error("Could not start voice recognition:", error);

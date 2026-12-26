@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import countryList from "react-select-country-list";
 import { useState, useEffect, useRef, useContext } from "react";
 import { SearchContext } from "../../Contexts/SearchContext";
+import { CurrentLocationContext } from "../../Contexts/CurrentLocationContext";
 import { toast } from "react-hot-toast";
 import { getSongSuggestions } from "../../services/OpenAI_service";
 import Voice from "../Voice/Voice";
@@ -11,9 +12,16 @@ import Global from "../Global/Global";
 import { ArrowRight } from "lucide-react";
 
 export default function Search() {
-  const { setSongSuggestions, setIsMapVisible } = useContext(SearchContext);
-  // Set only on /global/categories/:country, after picking a country on the map
+  const { setSongSuggestions } = useContext(SearchContext);
+  const { currentLocation, setCurrentLocation } = useContext(
+    CurrentLocationContext,
+  );
+  // Opening /global/categories/:country directly makes that country active
   const { country } = useParams();
+  useEffect(() => {
+    const name = country && countryList().getLabel(country);
+    if (name) setCurrentLocation(name);
+  }, [country, setCurrentLocation]);
   const navigate = useNavigate();
   const menuRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -30,7 +38,7 @@ export default function Search() {
     const payload = {
       content,
       role: "user",
-      country: country && countryList().getLabel(country),
+      country: currentLocation,
     };
     try {
       const response = await getSongSuggestions(payload);
@@ -45,7 +53,6 @@ export default function Search() {
       if (response.length === 0) {
         alert("No song suggestions found. Please try again.");
       } else {
-        setIsMapVisible(false);
         navigate("/home/songSuggestions");
       }
     } catch (err) {

@@ -46,6 +46,7 @@ export default function CustomPlayer({
 }) {
   const [showVideo, setShowVideo] = useState(false);
 
+  const cardRef = useRef(null);
   const mountRef = useRef(null);
   const playerRef = useRef(null);
   const repeatRef = useRef(false);
@@ -60,6 +61,20 @@ export default function CustomPlayer({
   const [muted, setMuted] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [seeking, setSeeking] = useState(false);
+  // Publish the bar's height so content and menus can stay clear of it
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.target.offsetHeight;
+      root.style.setProperty("--player-height", `${height}px`);
+    });
+    observer.observe(cardRef.current);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--player-height");
+    };
+  }, []);
+
   // Create the player once
 
   useEffect(() => {
@@ -171,7 +186,7 @@ export default function CustomPlayer({
       <div className={`cp__video ${showVideo ? "is-open" : ""}`}>
         <div ref={mountRef} />
       </div>
-      <div className="cp__card">
+      <div className="cp__card" ref={cardRef}>
         <button onClick={() => setShowVideo((v) => !v)}>
           {showVideo ? "Hide video" : "Show video"}
         </button>

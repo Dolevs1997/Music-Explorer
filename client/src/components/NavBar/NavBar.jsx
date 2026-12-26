@@ -2,14 +2,20 @@ import styles from "./NavBar.module.css";
 import { History, House, Library } from "lucide-react";
 import { useContext } from "react";
 
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { CurrentLocationContext } from "../../Contexts/CurrentLocationContext";
 function NavBar() {
   const { currentLocation } = useContext(CurrentLocationContext);
   return (
     <>
       <nav className={styles.navBar} aria-label="Main navigation">
-        <span className={styles.country}>{currentLocation}</span>
+        <Link
+          to="/global"
+          className={styles.country}
+          aria-label={`Exploring ${currentLocation}. Change country`}
+        >
+          {currentLocation}
+        </Link>
         <NavLink
           to="/home"
           className={({ isActive }) =>

@@ -21,11 +21,9 @@ export function UserProvider({ children }) {
 UserProvider.propTypes = {
   children: propTypes.shape({
     formVisible: propTypes.func,
-    isMapVisible: propTypes.func,
     isRecording: propTypes.func,
     isVoiceSearch: propTypes.func,
     setFormVisible: propTypes.func,
-    setIsMapVisible: propTypes.func,
     setIsRecording: propTypes.func,
     setIsVoiceSearch: propTypes.func,
     setSongSuggestions: propTypes.func,

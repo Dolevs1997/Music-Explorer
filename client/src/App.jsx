@@ -61,13 +61,18 @@ const queryClient = new QueryClient();
 function App() {
   const [songSuggestions, setSongSuggestions] = useState([]);
   const [isRecording, setIsRecording] = useState(false);
-  const [isMapVisible, setIsMapVisible] = useState(false);
   const [isVoiceSearch, setIsVoiceSearch] = useState(false);
   const [initialUser, setInitialUser] = useState(null);
   const user = JSON.parse(localStorage.getItem("user"));
   const [currentLocation, setCurrentLocation] = useState(
-    () => user?.country?.fullName || "United States",
+    () =>
+      sessionStorage.getItem("activeCountry") ||
+      user?.country?.fullName ||
+      "United States",
   );
+  useEffect(() => {
+    sessionStorage.setItem("activeCountry", currentLocation);
+  }, [currentLocation]);
   useEffect(() => {
     document.title = "music-explorer | Home";
   }, []);
@@ -95,12 +100,10 @@ function App() {
       setSongSuggestions,
       isRecording,
       setIsRecording,
-      isMapVisible,
-      setIsMapVisible,
       isVoiceSearch,
       setIsVoiceSearch,
     }),
-    [songSuggestions, isRecording, isMapVisible, isVoiceSearch],
+    [songSuggestions, isRecording, isVoiceSearch],
   );
   // if (isCheckingAuth) {
   //   // Shows a black screen for a split second so the ProtectedRoute doesn't kick them out too early

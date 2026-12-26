@@ -3,7 +3,7 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 #root:has(.cp__card) {
-  padding-bottom: 120px;
+  padding-bottom: var(--player-height, 180px);
 }
 :root {
   /* Backgrounds */

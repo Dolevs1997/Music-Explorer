@@ -8,6 +8,7 @@
 }
 .cardCategory {
   width: 100%;
+  padding: 0;
 
   position: relative;
   display: block;

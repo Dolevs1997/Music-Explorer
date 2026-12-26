@@ -6,6 +6,7 @@ import { Spinner } from "../../components/ui/spinner";
 import { SearchContext } from "../../Contexts/SearchContext";
 import {
   handleStartRecording,
+  handleCancelRecording,
   handleStopRecording,
 } from "../../utils/recording";
 import { AudioLines } from "lucide-react";
@@ -15,7 +16,6 @@ function Record() {
   const [resultRecord, setResultRecord] = useState(null);
   const navigate = useNavigate();
   const {
-    setIsMapVisible,
     isRecording,
     setIsRecording,
     setIsVoiceSearch,
@@ -25,12 +25,16 @@ function Record() {
     setSecondsLeft(10);
   }, []);
   useEffect(() => {
+    if (!resultRecord) return;
     if (resultRecord?.error) {
       toast.error("Voice record failed! Please try again.");
-    } else if (resultRecord) {
+    } else {
       toast.success("Voice record successful! Redirecting to home...");
       navigate("/home");
     }
+    // Handle each result once: navigate changes on every page change, which
+    // would otherwise run this again and pull the user back to /home
+    setResultRecord(null);
   }, [resultRecord, navigate]);
 
   const stopRecordingAndReset = useCallback(async () => {
@@ -41,8 +45,7 @@ function Record() {
       setResultRecord,
     );
     setIsVoiceSearch(false);
-    setIsMapVisible(false);
-  }, [setIsMapVisible, setIsRecording, setIsVoiceSearch, setSongSuggestions]);
+  }, [setIsRecording, setIsVoiceSearch, setSongSuggestions]);
 
   useEffect(() => {
     if (!isRecording) {
@@ -67,17 +70,31 @@ function Record() {
     return () => window.clearInterval(countdownInterval);
   }, [isRecording, stopRecordingAndReset]);
 
-  const handleRecordClick = () => {
+  const handleRecordClick = async () => {
     if (proccessRecording) {
-      stopRecordingAndReset();
+      if (isRecording) stopRecordingAndReset();
       return;
     }
 
-    setIsRecording(true);
     setProccessRecording(true);
-    handleStartRecording();
-    clearTimeout();
+    try {
+      await handleStartRecording();
+    } catch (error) {
+      console.error("Could not start recording:", error);
+      setProccessRecording(false);
+      toast.error(
+        "No microphone access. Allow the microphone in your browser and try again.",
+      );
+      return;
+    }
     setSecondsLeft(10);
+    setIsRecording(true);
+  };
+
+  const handleCancel = () => {
+    handleCancelRecording();
+    setIsRecording(false);
+    setProccessRecording(false);
   };
 
   return (
@@ -93,7 +110,7 @@ function Record() {
               filter: "drop-shadow(0 0 8px rgba(168,85,247,0.5))",
             }}
           />
-          Identify Song
+          {isRecording ? "Stop and identify" : "Identify Song"}
         </div>
       </button>
       {(isRecording || proccessRecording) && (
@@ -102,6 +119,11 @@ function Record() {
           {isRecording
             ? `Please wait ${secondsLeft} seconds...`
             : "Processing..."}
+          {isRecording && (
+            <button type="button" className="clear-btn" onClick={handleCancel}>
+              Cancel
+            </button>
+          )}
         </div>
       )}
     </div>

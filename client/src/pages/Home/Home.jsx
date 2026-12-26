@@ -1,7 +1,7 @@
 import Categories from "../../components/Categories/Categories";
 import Logo from "../../components/Logo/Logo";
 import Search from "../../components/Search/Search";
-import { useEffect, useContext } from "react";
+import { useContext } from "react";
 import Songs from "../../components/Songs/Songs";
 import DropDownComponent from "../../components/DropDownComponent/DropDownComponent";
 import { useNavigate } from "react-router";
@@ -14,10 +14,10 @@ import propTypes from "prop-types";
 import SideBar from "../../components/SideBar/SideBar";
 import NavBar from "../../components/NavBar/NavBar";
 export default function Home() {
-  const { songSuggestions, isRecording, isVoiceSearch } =
+  const { songSuggestions, setSongSuggestions, isRecording } =
     useContext(SearchContext);
   const location = useLocation();
-  const { isMapVisible, setIsMapVisible } = useContext(SearchContext);
+  const isMapVisible = location.pathname === "/global";
   const navigate = useNavigate();
   const country = JSON.parse(localStorage.getItem("user"))?.country?.shortName;
   // Add inactivity detection
@@ -32,12 +32,6 @@ export default function Home() {
       navigate("/login");
     }
   });
-
-  useEffect(() => {
-    if (isMapVisible) {
-      navigate("/global");
-    }
-  }, [isMapVisible, navigate, location.state, setIsMapVisible]);
 
   return (
     <div className="app-container">
@@ -56,19 +50,18 @@ export default function Home() {
         <Search />
 
         {songSuggestions.length == 0 && !isMapVisible && <Categories />}
-        {songSuggestions.length > 0 &&
-          !isVoiceSearch &&
-          !isMapVisible &&
-          !isRecording && (
-            <div>
-              <Songs songSuggestions={songSuggestions} country={country} />
-            </div>
-          )}
-
-        {songSuggestions.length > 0 &&
-          !isMapVisible &&
-          !isRecording &&
-          isVoiceSearch && <Songs songSuggestions={songSuggestions} country={country} />}
+        {songSuggestions.length > 0 && !isMapVisible && !isRecording && (
+          <div>
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={() => setSongSuggestions([])}
+            >
+              Clear results
+            </button>
+            <Songs songSuggestions={songSuggestions} country={country} />
+          </div>
+        )}
 
         {isMapVisible && <MapComponent />}
       </main>

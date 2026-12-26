@@ -32,17 +32,14 @@ function Category({ category, country, location }) {
   return (
     <>
       <div className={styles.category}>
-        <div
+        <button
+          type="button"
           className={styles.cardCategory}
           onClick={() => handleClickCategory(category.name)}
         >
-          <img
-            src={category.icons[0].url}
-            alt={category.name}
-            onClick={() => handleClickCategory(category.name)}
-          />
+          <img src={category.icons[0].url} alt="" />
           <span className={styles.name}>{category.name}</span>
-        </div>
+        </button>
         {/* <img
           src={category.icons[0].url}
           alt={category.name}

@@ -1,5 +1,5 @@
 import styles from "./Song.module.css";
-import { useState, useContext } from "react";
+import { useContext } from "react";
 import propTypes from "prop-types";
 import Button from "../Button/Button";
 import toast from "react-hot-toast";
@@ -20,7 +20,6 @@ function Song({
   onTogglePlaylistMenu,
 }) {
   const remove = useContext(removeBtn);
-  const [isHover, setIsHover] = useState(false);
   const { user } = useContext(UserContext);
   const playlists = user?.playlists || [];
   const canPlay = Boolean(song.videoId);
@@ -54,38 +53,36 @@ function Song({
 
   return (
     <div>
-      <div
-        className={styles.songContainerBox}
-        onMouseOver={() => setIsHover(true)}
-        onMouseLeave={() => setIsHover(false)}
-      >
-        <span className={styles.trackNumber}>
-          {isHover ? (
-            <Button type="options-btn" onClick={canPlay ? onPlay : undefined}>
-              <CirclePlay
-                style={{
-                  opacity: canPlay ? 1 : 0.35,
-                  cursor: canPlay ? "pointer" : "default",
-                }}
-              />
-            </Button>
-          ) : (
-            index + 1
-          )}
+      <div className={styles.songContainerBox}>
+        {/* Pointer shortcut; keyboard users get the title button */}
+        <span
+          className={`${styles.trackNumber} ${canPlay ? styles.playable : ""}`}
+          onClick={canPlay ? onPlay : undefined}
+          aria-hidden="true"
+        >
+          <span className={styles.number}>{index + 1}</span>
+          <CirclePlay className={styles.playIcon} />
         </span>
 
-        <div className={styles.imageContainer}>
+        <button
+          type="button"
+          className={styles.imageContainer}
+          onClick={onPlay}
+          disabled={!canPlay}
+          aria-label={`Play ${song.title}${song.artists ? ` by ${song.artists}` : ""}`}
+        >
           <img
             src={`https://img.youtube.com/vi/${song.videoId}/hqdefault.jpg`}
             className={styles.thumbnail}
             loading="lazy"
+            alt=""
           />
           <div className={styles.songInfo}>
             <span className={styles.songTitle}>{song.title}</span>
 
             <span className={styles.songArtists}>{song.artists}</span>
           </div>
-        </div>
+        </button>
 
         <div className={styles.album} title={song.album || undefined}>
           {song.album || "—"}
@@ -93,31 +90,34 @@ function Song({
         <div className={styles.duration}>
           {formatTime(song.duration) || "—"}
         </div>
-        <Button
-          type="options-btn"
-          onClick={() =>
-            remove
-              ? handleRemoveSongFromPlaylist(song.videoId, remove.playlistId)
-              : handleClickMenu()
-          }
-          aria-label={
-            remove ? "Remove song from playlist" : "Add song to playlist"
-          }
-          aria-expanded={!remove && menuPlaylistsOpen}
-        >
-          {remove ? (
-            <TrashBin className="action-icon" />
-          ) : (
-            <SquarePlus className="action-icon" />
-          )}
-        </Button>
+        {/* One cell, so the menu opens next to its button */}
+        <div className={styles.actions}>
+          <Button
+            type="options-btn"
+            onClick={() =>
+              remove
+                ? handleRemoveSongFromPlaylist(song.videoId, remove.playlistId)
+                : handleClickMenu()
+            }
+            aria-label={
+              remove ? "Remove song from playlist" : "Add song to playlist"
+            }
+            aria-expanded={!remove && menuPlaylistsOpen}
+          >
+            {remove ? (
+              <TrashBin className="action-icon" />
+            ) : (
+              <SquarePlus className="action-icon" />
+            )}
+          </Button>
 
-        <PlaylistMenu
-          menuPlaylistsOpen={menuPlaylistsOpen}
-          setMenuPlaylistsOpen={setMenuPlaylistsOpen}
-          playlists={playlists}
-          song={song}
-        />
+          <PlaylistMenu
+            menuPlaylistsOpen={menuPlaylistsOpen}
+            setMenuPlaylistsOpen={setMenuPlaylistsOpen}
+            playlists={playlists}
+            song={song}
+          />
+        </div>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ function PlayerBar() {
   const { user } = useContext(UserContext);
 
   useEffect(() => {
+    if (!user?._id || !song) return;
     async function addingSongToHistory() {
       await addSongToHistory(user, song);
     }

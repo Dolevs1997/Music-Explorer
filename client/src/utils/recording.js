@@ -12,6 +12,14 @@ export async function handleStartRecording() {
 
   mediaRecorder.start();
 }
+export function handleCancelRecording() {
+  if (!mediaRecorder) return;
+  mediaRecorder.onstop = null;
+  mediaRecorder.stream?.getTracks().forEach((track) => track.stop());
+  if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  mediaRecorder = undefined;
+  audioChunks = [];
+}
 export async function handleStopRecording(
   setSongSuggestions,
   setProccessRecording,

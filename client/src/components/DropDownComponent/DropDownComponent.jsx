@@ -30,7 +30,10 @@ function DropDownComponent() {
     <nav className={styles.navbar}>
       <NavDropdown
         className={styles.dropdown}
-        title={<img src={user?.avatar || "/default-avatar-user.jpg"} />}
+        title={<img
+            src={user?.avatar || "/default-avatar-user.jpg"}
+            alt="Account menu"
+          />}
         id="nav-dropdown-dark-example"
       >
         <NavDropdown.Item onClick={() => navigate("/profile")}>

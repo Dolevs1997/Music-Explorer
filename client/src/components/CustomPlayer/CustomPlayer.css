@@ -8,17 +8,21 @@
 /* Video area (YouTube iframe is injected inside) */
 .cp__video {
   position: fixed;
-  bottom: 100px;
+  bottom: calc(var(--player-height, 180px) + 8px);
+  left: 8px;
   width: 270px;
   aspect-ratio: 16 / 9;
-  transform: translateX(calc(100%-40px));
-  transition: transform 0.2s;
+  /* Hidden without unmounting, so the audio keeps playing */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
-.is-open {
-  position: fixed;
-  bottom: 200px;
-  left: 0;
-  z-index: 1000; /* מעל שאר התוכן */
+.cp__video.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 101;
 }
 .cp__video iframe {
   position: absolute;
@@ -182,12 +186,6 @@
   gap: 24px;
 }
 @media (max-width: 640px) {
-  .is-open {
-    position: fixed;
-    bottom: 200px;
-    left: 0;
-    z-index: 99;
-  }
   .cp__card {
     box-sizing: border-box;
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
@@ -210,15 +208,14 @@
 
   .cp__controls {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
     grid-template-areas:
-      "repeat info"
-      "actions actions"
-      "progress progress"
-      "volume volume"
-      "playlist playlist";
-    gap: 8px 10px;
-    margin-top: 36px;
+      "info info info"
+      "repeat actions volume"
+      "progress progress progress"
+      "playlist playlist playlist";
+    gap: 4px 8px;
+    margin-top: 0;
   }
 
   .cp__controls > button:first-child {
@@ -231,6 +228,9 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    min-height: 40px;
+    /* room for the show video and close buttons */
+    padding: 0 44px 0 112px;
     overflow: hidden;
   }
 
@@ -274,6 +274,11 @@
     justify-content: center;
   }
 
+  /* Phones use their hardware volume buttons; mute stays */
+  .cp__volume .cp__range {
+    display: none;
+  }
+
   .link-playlist {
     grid-area: playlist;
     justify-self: center;
@@ -292,9 +297,5 @@
   .cp__time {
     min-width: 34px;
     font-size: 12px;
-  }
-
-  .cp__volume .cp__range {
-    width: 64px;
   }
 }

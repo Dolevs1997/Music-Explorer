@@ -1,15 +1,10 @@
-import { useContext } from "react";
-import { SearchContext } from "../../Contexts/SearchContext";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Globe } from "lucide-react";
 
 function Global() {
-  const { setIsMapVisible, isMapVisible } = useContext(SearchContext);
   const navigate = useNavigate();
-  const handleMapClick = () => {
-    setIsMapVisible(!isMapVisible);
-    navigate("/global");
-  };
+  const isOnMap = useLocation().pathname === "/global";
+  const handleMapClick = () => navigate(isOnMap ? "/home" : "/global");
   return (
     <button onClick={handleMapClick}>
       <div className="search-tool">
@@ -22,7 +17,7 @@ function Global() {
             filter: "drop-shadow(0 0 8px rgba(168,85,247,0.5))",
           }}
         />
-        Pick on Map
+        {isOnMap ? "Close map" : "Pick on Map"}
       </div>
     </button>
   );
