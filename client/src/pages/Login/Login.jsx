@@ -39,6 +39,24 @@ function Login() {
     }
   }
 
+  async function handleForgotPassword() {
+    if (!email) {
+      toast.error("Enter your email first");
+      return;
+    }
+    try {
+      const response = await axios.post(`/auth/forgotPassword`, { email });
+      toast.success(response.data.message, { duration: 5000 });
+    } catch (error) {
+      console.error("Forgot password error", error);
+      toast.error(
+        error.response?.status === 429
+          ? error.response.data.error
+          : "Could not send the email. Please try again.",
+      );
+    }
+  }
+
   async function handleLogin(e) {
     e.preventDefault();
 
@@ -108,6 +126,14 @@ function Login() {
             setShowPassword={setShowPassword}
           />
         </div>
+
+        <button
+          type="button"
+          className={`link ${styles.forgotPassword}`}
+          onClick={handleForgotPassword}
+        >
+          Forgot password
+        </button>
 
         <Button type="login" onClick={(e) => handleLogin(e)}>
           Login

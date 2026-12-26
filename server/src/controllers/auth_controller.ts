@@ -29,7 +29,6 @@ const googleLogin = async (req: Request, res: Response) => {
   let dbUser = await UserModel.findOne({ email: firebaseUser.email }).populate(
     "playlists",
   );
-  let message = "";
   if (!dbUser) {
     dbUser = new UserModel({
       uid: firebaseUser.uid,
@@ -40,9 +39,6 @@ const googleLogin = async (req: Request, res: Response) => {
       refreshTokens: [],
     });
     await dbUser.save();
-    await sendPasswordResetEmail(auth, firebaseUser.email!, actionCodeSettings);
-    message =
-      "New user created with Google login. A password reset email has been sent to your email address. Please set a password to enable manual login in the future.";
   }
 
   const tokens = await generateTokens(dbUser as any);
@@ -60,11 +56,31 @@ const googleLogin = async (req: Request, res: Response) => {
   });
   const safeUser = dbUser.toObject();
   delete safeUser.refreshTokens;
-  if (message) {
-    return res.status(200).json({ message, user: safeUser });
-  }
-
   res.status(200).json({ user: safeUser });
+};
+
+// Lets a user reset a password, or set a first one on a Google account
+const forgotPassword = async (req: Request, res: Response) => {
+  const parsed = userSchemaZod.safeParse({ email: req.body?.email });
+  if (!parsed.success) {
+    return res.status(400).json({ error: "A valid email is required" });
+  }
+  try {
+    await sendPasswordResetEmail(
+      getAuth(app),
+      parsed.data.email,
+      actionCodeSettings,
+    );
+  } catch (error: any) {
+    // Same response either way, so this can't reveal which emails are registered
+    if (error.code !== "auth/user-not-found") {
+      console.error("Error sending password reset email:", error.message);
+      return res.status(500).json({ error: "Failed to send email" });
+    }
+  }
+  res.status(200).json({
+    message: "If an account exists for this email, a reset link has been sent.",
+  });
 };
 
 const register = async (req: Request, res: Response) => {
@@ -79,46 +95,9 @@ const register = async (req: Request, res: Response) => {
     });
 
     const existedUser = await UserModel.findOne({ email: email });
+    // Never change an existing account here: the caller has not proved they own it.
+    // Setting or resetting a password goes through forgotPassword.
     if (existedUser != null) {
-      if (existedUser.uid) {
-        console.log("existedUser:", existedUser);
-        // If the user already exists with Google login, allow setting a password
-        // on the same Firebase account so manual login works later.
-        try {
-          await getAdminAuth().updateUser(existedUser.uid, { password });
-
-          const tokens = await generateTokens(existedUser as any);
-          res.cookie("accessToken", tokens.token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 60 * 60 * 1000, // 1 hour
-          });
-          res.cookie("refreshToken", tokens.refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 60 * 60 * 24 * 1000, // 24 hours
-          });
-
-          const safeUser = existedUser.toObject();
-          delete safeUser.refreshTokens;
-
-          return res.status(200).json({
-            message:
-              "Password set successfully for existing Google login account.",
-            existingUser: safeUser,
-          });
-        } catch (error: any) {
-          console.error(
-            "Error setting password for existing Google user:",
-            error,
-          );
-          return res
-            .status(500)
-            .send("INTERNAL SERVER ERROR: " + error.message);
-        }
-      }
       return res.status(409).send("CONFLICT: User already existed");
     }
     const auth = getAuth(app);
@@ -464,4 +443,5 @@ export default {
   logout,
   deleteAccount,
   changePassword,
+  forgotPassword,
 };

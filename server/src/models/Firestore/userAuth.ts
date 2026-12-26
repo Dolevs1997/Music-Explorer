@@ -15,15 +15,7 @@ const updatePasswordForUser = async (
 
     const auth = getAuth(app);
     // Verify current password
-    console.log("foundUser.email: ", foundUser.email);
-    console.log("currentPassword: ", currentPassword);
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      foundUser.email,
-      currentPassword,
-    );
-    const userAuth = userCredential.user;
-    console.log("userAuth: ", userAuth);
+    await signInWithEmailAndPassword(auth, foundUser.email, currentPassword);
 
     // Update password using admin SDK
     if (foundUser.uid) {

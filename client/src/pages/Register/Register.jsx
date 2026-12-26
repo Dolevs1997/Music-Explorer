@@ -50,18 +50,21 @@ function Register() {
       },
     };
 
-    const response = await axios.post(`/auth/register`, payload);
-    if (response.status == 200) {
+    try {
+      await axios.post(`/auth/register`, payload);
       toast.success("Registration successful! Redirecting to login...");
       setTimeout(() => {
         alert("a link has been sent you your email, verify your email address");
         navigate("/login");
       }, 2000);
-    } else if (response.status == 409) {
-      toast.error("User already exists! Please login.");
-    } else if (response.status == 400) {
-      toast.error("Bad request! Please check your input.");
-    } else toast.error("Registration failed! Please try again.");
+    } catch (error) {
+      const status = error.response?.status;
+      if (status === 409) {
+        toast.error("User already exists! Please login.");
+      } else if (status === 400) {
+        toast.error("Bad request! Please check your input.");
+      } else toast.error("Registration failed! Please try again.");
+    }
   };
   return (
     <>

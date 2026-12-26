@@ -24,6 +24,14 @@
   /* max-width: 80%; */
 }
 
+.forgotPassword {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
 @media screen and (max-width: 768px) {
   .formLogin {
     width: 90%;

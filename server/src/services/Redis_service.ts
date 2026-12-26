@@ -49,6 +49,14 @@ async function setCachedPlaylistSongs(
   await redis.set(key, JSON.stringify(data), "EX", 3600);
 }
 
+async function incrementWithExpiry(key: string, seconds: number) {
+  const count = await redis.incr(key);
+  // A TTL below 0 means the key has none: true for a new counter, and also
+  // repairs one that was left without it
+  if ((await redis.ttl(key)) < 0) await redis.expire(key, seconds);
+  return count;
+}
+
 async function connectRedis() {
   // Single shared connection — not a new one per function call
   let redisUrl = process.env.REDIS_URL as string;
@@ -65,4 +73,5 @@ export {
   connectRedis,
   getCachedSongPlaylist,
   setCachedPlaylistSongs,
+  incrementWithExpiry,
 };
