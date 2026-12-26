@@ -14,11 +14,12 @@ import propTypes from "prop-types";
 import SideBar from "../../components/SideBar/SideBar";
 import NavBar from "../../components/NavBar/NavBar";
 export default function Home() {
-  const { songSuggestions, setSongSuggestions, isRecording, isVoiceSearch } =
+  const { songSuggestions, isRecording, isVoiceSearch } =
     useContext(SearchContext);
   const location = useLocation();
   const { isMapVisible, setIsMapVisible } = useContext(SearchContext);
   const navigate = useNavigate();
+  const country = JSON.parse(localStorage.getItem("user"))?.country?.shortName;
   // Add inactivity detection
   useInactivity(30 * 60 * 1000, async () => {
     // 30 minutes
@@ -52,7 +53,7 @@ export default function Home() {
         <p className="subtitle">
           Tell us for you feel, explore new music around the globe
         </p>
-        <Search setSongSuggestions={setSongSuggestions} />
+        <Search />
 
         {songSuggestions.length == 0 && !isMapVisible && <Categories />}
         {songSuggestions.length > 0 &&
@@ -60,14 +61,14 @@ export default function Home() {
           !isMapVisible &&
           !isRecording && (
             <div>
-              <Songs songSuggestions={songSuggestions} />
+              <Songs songSuggestions={songSuggestions} country={country} />
             </div>
           )}
 
         {songSuggestions.length > 0 &&
           !isMapVisible &&
           !isRecording &&
-          isVoiceSearch && <Songs songSuggestions={songSuggestions} />}
+          isVoiceSearch && <Songs songSuggestions={songSuggestions} country={country} />}
 
         {isMapVisible && <MapComponent />}
       </main>

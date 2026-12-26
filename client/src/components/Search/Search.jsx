@@ -1,15 +1,19 @@
 import styles from "./Search.module.css";
-import { useNavigate } from "react-router";
-import { useState, useEffect, useRef } from "react";
+import { useNavigate, useParams } from "react-router";
+import countryList from "react-select-country-list";
+import { useState, useEffect, useRef, useContext } from "react";
+import { SearchContext } from "../../Contexts/SearchContext";
 import { toast } from "react-hot-toast";
 import { getSongSuggestions } from "../../services/OpenAI_service";
-import propTypes from "prop-types";
 import Voice from "../Voice/Voice";
 import Record from "../Record/Record";
 import Global from "../Global/Global";
 import { ArrowRight } from "lucide-react";
 
-export default function Search({ setSongSuggestions }) {
+export default function Search() {
+  const { setSongSuggestions, setIsMapVisible } = useContext(SearchContext);
+  // Set only on /global/categories/:country, after picking a country on the map
+  const { country } = useParams();
   const navigate = useNavigate();
   const menuRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,6 +30,7 @@ export default function Search({ setSongSuggestions }) {
     const payload = {
       content,
       role: "user",
+      country: country && countryList().getLabel(country),
     };
     try {
       const response = await getSongSuggestions(payload);
@@ -40,6 +45,7 @@ export default function Search({ setSongSuggestions }) {
       if (response.length === 0) {
         alert("No song suggestions found. Please try again.");
       } else {
+        setIsMapVisible(false);
         navigate("/home/songSuggestions");
       }
     } catch (err) {
@@ -89,14 +95,10 @@ export default function Search({ setSongSuggestions }) {
       </form>
       <div className="search-tools">
         <Voice />
-        <Record setSongSuggestions={setSongSuggestions} />
+        <Record />
         <Global />
         {/* Explore Global */}
       </div>
     </div>
   );
 }
-
-Search.propTypes = {
-  setSongSuggestions: propTypes.func,
-};

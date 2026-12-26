@@ -11,7 +11,8 @@ import {
   getDetectedLanguage,
   SPEECH_RECOGNITION_LANGUAGES,
 } from "../../utils/voice_search_song";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import countryList from "react-select-country-list";
 import { NavDropdown } from "react-bootstrap";
 function Voice() {
   const { setIsMapVisible, setIsRecording, setSongSuggestions } =
@@ -24,6 +25,7 @@ function Voice() {
   const transcriptRef = useRef("");
   const recognitionFailedRef = useRef(false);
   const navigate = useNavigate();
+  const { country } = useParams();
   console.log("selected language: ", selectedLanguage);
   async function handleRecognitionEnd() {
     recognitionRef.current = null;
@@ -47,6 +49,7 @@ function Voice() {
       const response = await getSongSuggestions({
         content: transcript,
         role: "user",
+        country: country && countryList().getLabel(country),
       });
 
       const songs = deduplicateSongs(response || []);

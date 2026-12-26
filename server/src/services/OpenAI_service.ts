@@ -12,6 +12,7 @@ type MessageRole = "system" | "user" | "assistant";
 interface Message {
   role: MessageRole;
   content: string;
+  country?: string;
 }
 
 interface SongSuggestion {
@@ -66,7 +67,10 @@ const SongSuggestions = async (text: Message) => {
       {
         role: "system",
         content:
-          "You are a strict music assistant. Return only song suggestions that clearly match the user's description. Return valid JSON with a songs array containing up to 50 objects. Each object must have exactly this shape: { song: { title: string, artists: string,album:string,duration:string } }. Exclude live versions, trailers, podcasts, interviews, reviews, covers, remixes, instrumentals, and non-music/video content. Do not include duplicates.Set duration to null; do not estimate.  If no relevant songs exist, return { songs: [] }.",
+          "You are a strict music assistant. Return only song suggestions that clearly match the user's description. Return valid JSON with a songs array containing up to 50 objects. Each object must have exactly this shape: { song: { title: string, artists: string,album:string,duration:string } }. Exclude live versions, trailers, podcasts, interviews, reviews, covers, remixes, instrumentals, and non-music/video content. Do not include duplicates.Set duration to null; do not estimate.  If no relevant songs exist, return { songs: [] }." +
+          (text.country
+            ? ` The listener is in ${text.country}. Unless the description asks for another language, region or artist, prefer songs by artists from ${text.country} and songs popular there, including songs in the local language.`
+            : ""),
       },
       {
         role: text.role,
