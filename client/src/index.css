@@ -305,9 +305,7 @@ h2:hover {
   display: flex;
   flex-direction: column;
 } */
-.playlists {
-  max-width: 70%;
-}
+
 .home {
   display: flex;
   flex-direction: column;

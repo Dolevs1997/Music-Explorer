@@ -16,9 +16,10 @@ function isoToMilliseconds(iso) {
 }
 
 export function useResolvedSongs(songs, country = "US") {
-  const missing = [
-    ...new Set(songs.filter((song) => !song.videoId).map((song) => song.query)),
-  ];
+  const missing = songs
+    .filter((song) => !song.videoId)
+    .map((song) => song.query);
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["resolved-songs", country, missing],
     queryFn: () =>

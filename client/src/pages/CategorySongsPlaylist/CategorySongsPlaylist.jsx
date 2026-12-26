@@ -37,6 +37,8 @@ function CategorySongsPlaylist() {
   // const [playingVideoId, setPlayingVideoId] = useState(null);
 
   useEffect(() => {
+    if (!playlistId || !country) return;
+    let cancelled = false;
     const fetchPlaylist = async () => {
       try {
         setIsLoading(true);
@@ -51,6 +53,8 @@ function CategorySongsPlaylist() {
         setPlaylistSongs(getUniqueSongs(data));
       } catch (error) {
         console.error("Error fetching playlist:", error);
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     };
 
@@ -59,7 +63,10 @@ function CategorySongsPlaylist() {
     } else {
       console.warn("Missing required params:", { playlistId, country });
     }
-  }, [playlistId, country, playlistSongs]);
+    return () => {
+      cancelled = true;
+    };
+  }, [playlistId, country]);
   return (
     <div className="app-container">
       <header className="header homeHeader">
